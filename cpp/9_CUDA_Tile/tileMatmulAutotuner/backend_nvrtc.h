@@ -173,13 +173,13 @@ inline CompiledKernel compileFileWithNVRTC(const char *filename,
     free(log);
     NVRTC_SAFE_CALL("nvrtcCompileProgram", res);
 
-    // Fetch Tile IR and compile it to cubin before benchmarking.
+    // Fetch Tile IR. The Driver API (cuModuleLoadData) accepts TileIR directly,
+    // JIT-compiling it at load time, so there is no need to invoke tileiras.
     size_t tileIRSize;
     NVRTC_SAFE_CALL("nvrtcGetTileIRSize", nvrtcGetTileIRSize(prog, &tileIRSize));
-    std::vector<char> tileIR(tileIRSize);
-    NVRTC_SAFE_CALL("nvrtcGetTileIR", nvrtcGetTileIR(prog, tileIR.data()));
     CompiledKernel kernel;
-    kernel.image = compileTileIRToCubin(tileIR.data(), tileIR.size(), sm_value);
+    kernel.image.resize(tileIRSize);
+    NVRTC_SAFE_CALL("nvrtcGetTileIR", nvrtcGetTileIR(prog, kernel.image.data()));
     NVRTC_SAFE_CALL("nvrtcDestroyProgram", nvrtcDestroyProgram(&prog));
     delete[] memBlock;
     return kernel;

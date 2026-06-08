@@ -45,11 +45,7 @@ __global__ void simtKernel(int* x) {
 }
 
 __tile_global__ void tileKernel(int* x) {
-  printf("Hello, Tile!\n");
-  printf("[Tile] *x == %i\n", *x);
-
   *x = 200;
-  printf("[Tile] *x = %i\n\n", *x);
 }
 
 int main() {
